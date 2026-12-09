@@ -46,6 +46,8 @@ fun SettingsScreen(
     var style by remember(settings) { mutableStateOf(settings.style) }
     var rate by remember(settings) { mutableStateOf(settings.speechRate) }
     var mic by remember(settings) { mutableStateOf(settings.micEnabled) }
+    var backend by remember(settings) { mutableStateOf(settings.backendUrl) }
+    var speakReplies by remember(settings) { mutableStateOf(settings.speakReplies) }
 
     Column(
         modifier = Modifier
@@ -89,6 +91,20 @@ fun SettingsScreen(
             }
         }
 
+        Text("ИИ", color = NexusGlow)
+        OutlinedTextField(
+            value = backend,
+            onValueChange = { backend = it },
+            label = { Text("Адрес сервера ИИ (https://…)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            "Сообщения чата отправляются на этот сервер. Указывайте только свой или доверенный адрес.",
+            color = Color.Gray,
+            fontSize = 11.sp
+        )
+
         Text("Голос", color = NexusGlow)
         OutlinedTextField(
             value = wakePhrase,
@@ -96,6 +112,11 @@ fun SettingsScreen(
             label = { Text("Фраза активации") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            "Фраза сохраняется, но пока не используется: фоновое прослушивание — отдельный этап.",
+            color = Color.Gray,
+            fontSize = 11.sp
         )
         Text("Скорость речи: x" + "%.1f".format(rate), color = Color.LightGray)
         Slider(
@@ -108,14 +129,17 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            Text("Озвучивать ответы", color = Color.White)
+            Switch(checked = speakReplies, onCheckedChange = { speakReplies = it })
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Text("Микрофон разрешён", color = Color.White)
             Switch(checked = mic, onCheckedChange = { mic = it })
         }
-        Text(
-            "Скорость, фраза и микрофон начнут работать на этапе 5 (голос).",
-            color = Color.Gray,
-            fontSize = 11.sp
-        )
 
         Button(
             onClick = {
@@ -126,7 +150,9 @@ fun SettingsScreen(
                         wakePhrase = wakePhrase.trim().ifEmpty { "NEXUS" },
                         style = style,
                         speechRate = rate,
-                        micEnabled = mic
+                        micEnabled = mic,
+                        backendUrl = backend.trim(),
+                        speakReplies = speakReplies
                     )
                 )
             },

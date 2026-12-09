@@ -25,7 +25,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,36 +32,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
+import androidx.compose.ui.unit.sp
+import com.nexus.assistant.settings.NexusSettings
+import com.nexus.assistant.ui.AssistantViewModel
+import com.nexus.assistant.ui.components.AssistantStatus
 import com.nexus.assistant.ui.theme.NexusBg
 import com.nexus.assistant.ui.theme.NexusGlow
 import com.nexus.assistant.ui.theme.NexusPurple
 import com.nexus.assistant.ui.theme.NexusSurface
 
-data class ChatMessage(val text: String, val fromUser: Boolean)
-
-class ChatViewModel : ViewModel() {
-    val messages = mutableStateListOf<ChatMessage>()
-
-    fun send(text: String, assistantName: String) {
-        val t = text.trim()
-        if (t.isEmpty()) return
-        messages.add(ChatMessage(t, true))
-        messages.add(
-            ChatMessage(
-                "$assistantName: ИИ-сервер пока не подключён. Он появится на этапе 4.",
-                false
-            )
-        )
-    }
-
-    fun clear() {
-        messages.clear()
-    }
-}
-
 @Composable
-fun ChatScreen(vm: ChatViewModel, assistantName: String, onBack: () -> Unit) {
+fun ChatScreen(
+    vm: AssistantViewModel,
+    settings: NexusSettings,
+    onBack: () -> Unit
+) {
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -84,8 +68,16 @@ fun ChatScreen(vm: ChatViewModel, assistantName: String, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             TextButton(onClick = onBack) { Text("← НАЗАД", color = NexusGlow) }
-            Text(text = "ЧАТ", color = Color.White)
-            TextButton(onClick = { vm.clear() }) { Text("ОЧИСТИТЬ", color = NexusGlow) }
+            Text(text = vm.status.name, color = Color.White, fontSize = 12.sp)
+            if (vm.status == AssistantStatus.SPEAKING) {
+                TextButton(onClick = { vm.stopSpeaking() }) {
+                    Text("СТОП ГОЛОС", color = NexusGlow)
+                }
+            } else {
+                TextButton(onClick = { vm.clearHistory() }) {
+                    Text("ОЧИСТИТЬ", color = NexusGlow)
+                }
+            }
         }
 
         LazyColumn(
@@ -102,11 +94,22 @@ fun ChatScreen(vm: ChatViewModel, assistantName: String, onBack: () -> Unit) {
                     contentAlignment = if (m.fromUser) Alignment.CenterEnd else Alignment.CenterStart
                 ) {
                     Surface(
-                        color = if (m.fromUser) NexusPurple else NexusSurface,
+                        color = when {
+                            m.isError -> Color(0xFF5A1F2B)
+                            m.fromUser -> NexusPurple
+                            else -> NexusSurface
+                        },
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.widthIn(max = 300.dp)
                     ) {
-                        Text(text = m.text, color = Color.White, modifier = Modifier.padding(12.dp))
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(text = m.text, color = Color.White)
+                            if (!m.fromUser && !m.isError) {
+                                TextButton(onClick = { vm.speak(m.text, settings.speechRate) }) {
+                                    Text("ПОВТОРИТЬ ВСЛУХ", color = NexusGlow, fontSize = 11.sp)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -126,7 +129,7 @@ fun ChatScreen(vm: ChatViewModel, assistantName: String, onBack: () -> Unit) {
             )
             Button(
                 onClick = {
-                    vm.send(input, assistantName)
+                    vm.send(input, settings)
                     input = ""
                 },
                 modifier = Modifier.padding(start = 8.dp),

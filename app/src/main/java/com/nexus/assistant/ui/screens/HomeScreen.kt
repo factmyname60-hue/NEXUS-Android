@@ -36,12 +36,30 @@ import com.nexus.assistant.ui.theme.NexusPurple
 fun HomeScreen(
     settings: NexusSettings,
     status: AssistantStatus,
+    notice: String?,
     onToggle: () -> Unit,
     onChat: () -> Unit,
     onSettings: () -> Unit
 ) {
     val greeting = if (settings.userName.isBlank()) "Привет" else "Привет, ${settings.userName}"
     val listening = status == AssistantStatus.LISTENING
+    val speaking = status == AssistantStatus.SPEAKING
+    val shownStatus = if (settings.micEnabled || status != AssistantStatus.ONLINE) {
+        status
+    } else {
+        AssistantStatus.OFFLINE
+    }
+
+    val micText = when {
+        listening -> "  МИКРОФОН ВКЛЮЧЁН — идёт прослушивание"
+        settings.micEnabled -> "  Микрофон выключен"
+        else -> "  Микрофон отключён в настройках"
+    }
+    val micColor = when {
+        listening -> Color(0xFFFF4D4D)
+        settings.micEnabled -> NexusBlue
+        else -> Color.Gray
+    }
 
     Box(
         modifier = Modifier
@@ -71,11 +89,11 @@ fun HomeScreen(
                 Text(text = greeting, color = Color.LightGray, fontSize = 14.sp)
             }
 
-            NexusCore(status = status)
+            NexusCore(status = shownStatus)
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = status.name,
+                    text = shownStatus.name,
                     color = NexusGlow,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
@@ -88,27 +106,16 @@ fun HomeScreen(
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .background(
-                                if (settings.micEnabled) NexusBlue else Color.Gray,
-                                CircleShape
-                            )
+                            .background(micColor, CircleShape)
                     )
-                    Text(
-                        text = if (settings.micEnabled) {
-                            "  Микрофон разрешён, сейчас не используется"
-                        } else {
-                            "  Микрофон отключён в настройках"
-                        },
-                        color = Color.LightGray,
-                        fontSize = 12.sp
-                    )
+                    Text(text = micText, color = Color.LightGray, fontSize = 12.sp)
                 }
-                if (listening) {
+                if (notice != null) {
                     Text(
-                        text = "Демо-режим: голос появится на этапе 5",
-                        color = Color.Gray,
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(top = 4.dp)
+                        text = notice,
+                        color = Color(0xFFFFB4B4),
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 6.dp)
                     )
                 }
             }
@@ -116,10 +123,10 @@ fun HomeScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Button(
                     onClick = onToggle,
-                    enabled = settings.micEnabled,
+                    enabled = settings.micEnabled || speaking,
                     colors = ButtonDefaults.buttonColors(containerColor = NexusPurple)
                 ) {
-                    Text(if (listening) "СТОП" else "АКТИВИРОВАТЬ")
+                    Text(if (listening || speaking) "СТОП" else "АКТИВИРОВАТЬ")
                 }
                 OutlinedButton(
                     onClick = onChat,
