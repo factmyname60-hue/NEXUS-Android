@@ -1,0 +1,139 @@
+package com.nexus.assistant.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nexus.assistant.settings.NexusSettings
+import com.nexus.assistant.ui.theme.NexusBg
+import com.nexus.assistant.ui.theme.NexusGlow
+import com.nexus.assistant.ui.theme.NexusPurple
+import com.nexus.assistant.ui.theme.NexusSurface
+
+@Composable
+fun SettingsScreen(
+    settings: NexusSettings,
+    onSave: (NexusSettings) -> Unit,
+    onBack: () -> Unit
+) {
+    var assistantName by remember(settings) { mutableStateOf(settings.assistantName) }
+    var userName by remember(settings) { mutableStateOf(settings.userName) }
+    var wakePhrase by remember(settings) { mutableStateOf(settings.wakePhrase) }
+    var style by remember(settings) { mutableStateOf(settings.style) }
+    var rate by remember(settings) { mutableStateOf(settings.speechRate) }
+    var mic by remember(settings) { mutableStateOf(settings.micEnabled) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(NexusBg)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        TextButton(onClick = onBack) { Text("← НАЗАД", color = NexusGlow) }
+        Text("НАСТРОЙКИ", color = Color.White, fontSize = 22.sp)
+
+        Text("Личность", color = NexusGlow)
+        OutlinedTextField(
+            value = assistantName,
+            onValueChange = { assistantName = it },
+            label = { Text("Имя ассистента") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = userName,
+            onValueChange = { userName = it },
+            label = { Text("Ваше имя") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text("Стиль общения", color = Color.LightGray)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Дружелюбный", "Деловой", "Краткий").forEach { option ->
+                Button(
+                    onClick = { style = option },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (style == option) NexusPurple else NexusSurface
+                    )
+                ) {
+                    Text(option, fontSize = 12.sp)
+                }
+            }
+        }
+
+        Text("Голос", color = NexusGlow)
+        OutlinedTextField(
+            value = wakePhrase,
+            onValueChange = { wakePhrase = it },
+            label = { Text("Фраза активации") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text("Скорость речи: x" + "%.1f".format(rate), color = Color.LightGray)
+        Slider(
+            value = rate,
+            onValueChange = { rate = it },
+            valueRange = 0.5f..2f
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Микрофон разрешён", color = Color.White)
+            Switch(checked = mic, onCheckedChange = { mic = it })
+        }
+        Text(
+            "Скорость, фраза и микрофон начнут работать на этапе 5 (голос).",
+            color = Color.Gray,
+            fontSize = 11.sp
+        )
+
+        Button(
+            onClick = {
+                onSave(
+                    NexusSettings(
+                        assistantName = assistantName.trim().ifEmpty { "NEXUS" },
+                        userName = userName.trim(),
+                        wakePhrase = wakePhrase.trim().ifEmpty { "NEXUS" },
+                        style = style,
+                        speechRate = rate,
+                        micEnabled = mic
+                    )
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = NexusPurple)
+        ) {
+            Text("СОХРАНИТЬ")
+        }
+    }
+}
