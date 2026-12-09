@@ -19,7 +19,9 @@ data class NexusSettings(
     val wakePhrase: String = "NEXUS",
     val style: String = "Дружелюбный",
     val speechRate: Float = 1.0f,
-    val micEnabled: Boolean = true
+    val micEnabled: Boolean = true,
+    val backendUrl: String = "",
+    val speakReplies: Boolean = true
 )
 
 class SettingsStore(private val context: Context) {
@@ -29,6 +31,8 @@ class SettingsStore(private val context: Context) {
     private val styleKey = stringPreferencesKey("style")
     private val rateKey = floatPreferencesKey("speech_rate")
     private val micKey = booleanPreferencesKey("mic_enabled")
+    private val backendKey = stringPreferencesKey("backend_url")
+    private val speakKey = booleanPreferencesKey("speak_replies")
 
     val settings: Flow<NexusSettings> = context.nexusDataStore.data.map { p ->
         NexusSettings(
@@ -37,7 +41,9 @@ class SettingsStore(private val context: Context) {
             wakePhrase = p[wakeKey] ?: "NEXUS",
             style = p[styleKey] ?: "Дружелюбный",
             speechRate = p[rateKey] ?: 1.0f,
-            micEnabled = p[micKey] ?: true
+            micEnabled = p[micKey] ?: true,
+            backendUrl = p[backendKey] ?: "",
+            speakReplies = p[speakKey] ?: true
         )
     }
 
@@ -49,6 +55,8 @@ class SettingsStore(private val context: Context) {
             p[styleKey] = s.style
             p[rateKey] = s.speechRate
             p[micKey] = s.micEnabled
+            p[backendKey] = s.backendUrl
+            p[speakKey] = s.speakReplies
         }
     }
 }
