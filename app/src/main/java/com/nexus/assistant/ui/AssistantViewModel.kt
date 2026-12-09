@@ -7,8 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.nexus.assistant.ai.AiClient
 import com.nexus.assistant.ai.AiMessage
+import com.nexus.assistant.ai.LocalLlm
+import com.nexus.assistant.ai.ModelState
 import com.nexus.assistant.domain.ChatMessage
 import com.nexus.assistant.settings.NexusSettings
 import com.nexus.assistant.ui.components.AssistantStatus
@@ -25,7 +26,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     var notice by mutableStateOf<String?>(null)
         private set
 
-    private val ai = AiClient()
+    private val llm = LocalLlm(app)
     private val speech = SpeechManager(app)
     private val tts = TtsManager(app) { speaking ->
         if (speaking) {
@@ -33,6 +34,38 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         } else if (status == AssistantStatus.SPEAKING) {
             status = AssistantStatus.ONLINE
         }
+    }
+
+    var modelState by mutableStateOf(
+        if (llm.isModelReady()) ModelState.READY else ModelState.NOT_DOWNLOADED
+    )
+        private set
+
+    var downloadPercent by mutableStateOf(0)
+        private set
+
+    fun downloadModel() {
+        if (modelState == ModelState.DOWNLOADING) return
+        modelState = ModelState.DOWNLOADING
+        downloadPercent = 0
+        notice = null
+        viewModelScope.launch {
+            val r = llm.download { p -> downloadPercent = p }
+            r.onSuccess {
+                modelState = ModelState.READY
+                notice = "Модель загружена"
+            }
+            r.onFailure { e ->
+                modelState = ModelState.NOT_DOWNLOADED
+                notice = "Не удалось скачать модель: " + (e.message ?: "ошибка сети")
+            }
+        }
+    }
+
+    fun deleteModel() {
+        llm.release()
+        llm.modelFile().delete()
+        modelState = ModelState.NOT_DOWNLOADED
     }
 
     fun showNotice(text: String) {
@@ -93,14 +126,15 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     fun send(text: String, s: NexusSettings) {
         val t = text.trim()
         if (t.isEmpty()) return
+        if (status == AssistantStatus.THINKING) return
         tts.stop()
         notice = null
         messages.add(ChatMessage(t, fromUser = true))
 
-        if (s.backendUrl.isBlank()) {
+        if (modelState != ModelState.READY) {
             messages.add(
                 ChatMessage(
-                    "Сервер ИИ не настроен. Откройте Настройки и укажите адрес сервера.",
+                    "Модель ИИ не скачана. Откройте Настройки и нажмите «Скачать модель».",
                     fromUser = false,
                     isError = true
                 )
@@ -112,12 +146,12 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         status = AssistantStatus.THINKING
         val history = messages
             .filter { !it.isError }
-            .takeLast(20)
+            .takeLast(8)
             .map { AiMessage(if (it.fromUser) "user" else "assistant", it.text) }
             .dropWhile { it.role != "user" }
 
         viewModelScope.launch {
-            val result = ai.reply(s.backendUrl.trim(), systemPrompt(s), history)
+            val result = llm.reply(systemPrompt(s), history)
             result.onSuccess { reply ->
                 messages.add(ChatMessage(reply, fromUser = false))
                 if (s.speakReplies) {
@@ -129,7 +163,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
             result.onFailure { e ->
                 messages.add(
                     ChatMessage(
-                        "Ошибка: " + (e.message ?: "не удалось получить ответ"),
+                        "Ошибка модели: " + (e.message ?: "неизвестная ошибка"),
                         fromUser = false,
                         isError = true
                     )
@@ -142,20 +176,18 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     private fun systemPrompt(s: NexusSettings): String {
         val styleText = when (s.style) {
             "Деловой" -> "деловой, по существу"
-            "Краткий" -> "максимально краткий"
-            else -> "тёплый и дружелюбный"
+            "Краткий" -> "очень краткий"
+            else -> "дружелюбный"
         }
         val userPart = if (s.userName.isBlank()) "" else " Пользователя зовут ${s.userName}."
-        return "Ты — ${s.assistantName}, персональный голосовой ИИ-ассистент в Android-приложении." +
-            " Отвечай на языке пользователя (русский или английский). Стиль общения: $styleText." +
-            userPart +
-            " Ответы должны подходить для озвучивания: без markdown и без длинных списков." +
-            " Ты не выполняешь действия на телефоне сам."
+        return "Ты — ${s.assistantName}, голосовой ассистент. Отвечай на языке пользователя." +
+            " Стиль: $styleText.$userPart Отвечай коротко, без списков и markdown."
     }
 
     override fun onCleared() {
         speech.stop()
         tts.shutdown()
+        llm.release()
         super.onCleared()
     }
 }

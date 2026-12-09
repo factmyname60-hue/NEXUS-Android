@@ -13,6 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nexus.assistant.ai.ModelState
 import com.nexus.assistant.settings.NexusSettings
 import com.nexus.assistant.ui.theme.NexusBg
 import com.nexus.assistant.ui.theme.NexusGlow
@@ -37,6 +40,10 @@ import com.nexus.assistant.ui.theme.NexusSurface
 @Composable
 fun SettingsScreen(
     settings: NexusSettings,
+    modelState: ModelState,
+    downloadPercent: Int,
+    onDownload: () -> Unit,
+    onDeleteModel: () -> Unit,
     onSave: (NexusSettings) -> Unit,
     onBack: () -> Unit
 ) {
@@ -46,7 +53,6 @@ fun SettingsScreen(
     var style by remember(settings) { mutableStateOf(settings.style) }
     var rate by remember(settings) { mutableStateOf(settings.speechRate) }
     var mic by remember(settings) { mutableStateOf(settings.micEnabled) }
-    var backend by remember(settings) { mutableStateOf(settings.backendUrl) }
     var speakReplies by remember(settings) { mutableStateOf(settings.speakReplies) }
 
     Column(
@@ -61,6 +67,45 @@ fun SettingsScreen(
     ) {
         TextButton(onClick = onBack) { Text("← НАЗАД", color = NexusGlow) }
         Text("НАСТРОЙКИ", color = Color.White, fontSize = 22.sp)
+
+        Text("Модель ИИ", color = NexusGlow)
+        when (modelState) {
+            ModelState.READY -> {
+                Text(
+                    "Qwen2.5 0.5B загружена. Работает на телефоне, без интернета.",
+                    color = Color.LightGray,
+                    fontSize = 13.sp
+                )
+                OutlinedButton(onClick = onDeleteModel) {
+                    Text("УДАЛИТЬ МОДЕЛЬ", color = NexusGlow)
+                }
+            }
+            ModelState.DOWNLOADING -> {
+                LinearProgressIndicator(
+                    progress = { downloadPercent / 100f },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = NexusPurple
+                )
+                Text(
+                    "Загрузка: $downloadPercent%. Не закрывайте приложение и не гасите экран.",
+                    color = Color.LightGray,
+                    fontSize = 13.sp
+                )
+            }
+            ModelState.NOT_DOWNLOADED -> {
+                Text(
+                    "Нужно один раз скачать модель (около 550 МБ), лучше по Wi-Fi.",
+                    color = Color.LightGray,
+                    fontSize = 13.sp
+                )
+                Button(
+                    onClick = onDownload,
+                    colors = ButtonDefaults.buttonColors(containerColor = NexusPurple)
+                ) {
+                    Text("СКАЧАТЬ МОДЕЛЬ")
+                }
+            }
+        }
 
         Text("Личность", color = NexusGlow)
         OutlinedTextField(
@@ -90,20 +135,6 @@ fun SettingsScreen(
                 }
             }
         }
-
-        Text("ИИ", color = NexusGlow)
-        OutlinedTextField(
-            value = backend,
-            onValueChange = { backend = it },
-            label = { Text("Адрес сервера ИИ (https://…)") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Text(
-            "Сообщения чата отправляются на этот сервер. Указывайте только свой или доверенный адрес.",
-            color = Color.Gray,
-            fontSize = 11.sp
-        )
 
         Text("Голос", color = NexusGlow)
         OutlinedTextField(
@@ -151,7 +182,7 @@ fun SettingsScreen(
                         style = style,
                         speechRate = rate,
                         micEnabled = mic,
-                        backendUrl = backend.trim(),
+                        backendUrl = settings.backendUrl,
                         speakReplies = speakReplies
                     )
                 )

@@ -58,6 +58,10 @@ fun NexusApp() {
         )
         "settings" -> SettingsScreen(
             settings = settings,
+            modelState = vm.modelState,
+            downloadPercent = vm.downloadPercent,
+            onDownload = { vm.downloadModel() },
+            onDeleteModel = { vm.deleteModel() },
             onSave = { s -> scope.launch { store.save(s) } },
             onBack = { screen = "home" }
         )
