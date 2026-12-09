@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nexus.assistant.ai.ModelState
 import com.nexus.assistant.settings.NexusSettings
+import com.nexus.assistant.ui.components.WakeCard
 import com.nexus.assistant.ui.theme.NexusBg
 import com.nexus.assistant.ui.theme.NexusGlow
 import com.nexus.assistant.ui.theme.NexusPurple
@@ -67,6 +68,7 @@ fun SettingsScreen(
     ) {
         TextButton(onClick = onBack) { Text("← НАЗАД", color = NexusGlow) }
         Text("НАСТРОЙКИ", color = Color.White, fontSize = 22.sp)
+        WakeCard()
 
         Text("Модель ИИ", color = NexusGlow)
         when (modelState) {

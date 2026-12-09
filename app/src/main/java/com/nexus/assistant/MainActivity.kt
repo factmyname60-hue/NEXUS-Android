@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import com.nexus.assistant.service.WakeService
 import com.nexus.assistant.ui.AssistantViewModel
 import com.nexus.assistant.ui.NexusApp
 import com.nexus.assistant.ui.theme.NexusTheme
@@ -22,8 +23,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        WakeService.appVisible = true
+        WakeService.instance?.onAppVisibilityChanged(true)
+    }
+
     override fun onStop() {
         assistantVm.stopAll()
+        WakeService.appVisible = false
+        WakeService.instance?.onAppVisibilityChanged(false)
         super.onStop()
     }
 }
