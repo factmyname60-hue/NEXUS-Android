@@ -25,5 +25,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-debug-apk
+          name: NEXUS-debug-apk-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
