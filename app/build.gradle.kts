@@ -53,4 +53,5 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("com.google.mediapipe:tasks-genai:0.10.27")
+    implementation("com.alphacephei:vosk-android:0.3.75")
 }

@@ -6,3 +6,8 @@
 -dontwarn com.google.auto.value.**
 -dontwarn autovalue.shaded.**
 -ignorewarnings
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-dontwarn com.sun.jna.**
+-dontwarn java.awt.**

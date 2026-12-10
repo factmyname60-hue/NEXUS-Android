@@ -8,6 +8,7 @@ object WakePrefs {
 
     fun offListen(c: Context): Boolean = p(c).getBoolean("off_listen", false)
     fun chargeOnly(c: Context): Boolean = p(c).getBoolean("charge_only", true)
+    fun useVosk(c: Context): Boolean = p(c).getBoolean("use_vosk", true)
 
     fun setOffListen(c: Context, v: Boolean) {
         p(c).edit().putBoolean("off_listen", v).apply()
@@ -15,5 +16,9 @@ object WakePrefs {
 
     fun setChargeOnly(c: Context, v: Boolean) {
         p(c).edit().putBoolean("charge_only", v).apply()
+    }
+
+    fun setUseVosk(c: Context, v: Boolean) {
+        p(c).edit().putBoolean("use_vosk", v).apply()
     }
 }

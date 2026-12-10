@@ -26,6 +26,8 @@ import com.nexus.assistant.domain.CommandResult
 import com.nexus.assistant.settings.NexusSettings
 import com.nexus.assistant.settings.SettingsStore
 import com.nexus.assistant.voice.TtsManager
+import com.nexus.assistant.voice.VoskModel
+import com.nexus.assistant.voice.WakeWordDetector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +42,7 @@ class WakeService : Service() {
     private var recognizer: SpeechRecognizer? = null
     private var overlay: NexusOverlay? = null
     private var tts: TtsManager? = null
+    private var vosk: WakeWordDetector? = null
     private var executor: CommandExecutor? = null
     private var settings = NexusSettings()
 
@@ -219,6 +222,7 @@ class WakeService : Service() {
     }
 
     private fun releaseRecognizer() {
+        vosk?.stop()
         val r = recognizer
         recognizer = null
         if (r != null) {
@@ -381,6 +385,7 @@ class WakeService : Service() {
         releaseRecognizer()
         overlay?.hideNow()
         tts?.shutdown()
+        vosk?.release()
         scope.cancel()
         super.onDestroy()
     }
