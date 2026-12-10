@@ -206,3 +206,5 @@ class CommandExecutor(private val context: Context) {
         return CommandResult("Я помню: " + items.takeLast(5).joinToString("; "))
     }
 
+    private fun openApp(rawQuery: String): CommandResult = AppLauncher(context).open(rawQuery)
+}
