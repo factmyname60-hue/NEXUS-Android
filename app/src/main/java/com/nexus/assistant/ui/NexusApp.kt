@@ -66,7 +66,7 @@ fun NexusApp() {
     BackHandler(enabled = screen != "home") { screen = "home" }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        StarField()
+        StarField(animate = screen == "home")
         Column(
             modifier = Modifier
                 .fillMaxSize()

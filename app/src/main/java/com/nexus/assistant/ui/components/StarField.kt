@@ -30,7 +30,7 @@ private data class Star(
 )
 
 @Composable
-fun StarField(modifier: Modifier = Modifier) {
+fun StarField(modifier: Modifier = Modifier, animate: Boolean = true) {
     val stars = remember {
         val rnd = Random(42)
         List(70) {
@@ -46,10 +46,10 @@ fun StarField(modifier: Modifier = Modifier) {
     }
     val time = remember { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(animate) {
         val base = withFrameNanos { it }
-        while (true) {
-            delay(66)
+        while (animate) {
+            delay(100)
             withFrameNanos { now ->
                 time.floatValue = ((now - base) / 1_000_000_000.0).toFloat()
             }

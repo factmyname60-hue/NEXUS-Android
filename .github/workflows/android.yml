@@ -23,7 +23,17 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
 
+      - name: Build release APK (R8)
+        continue-on-error: true
+        run: gradle assembleRelease --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: NEXUS-debug-apk-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-release-apk-${{ github.run_number }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
