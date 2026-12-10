@@ -23,6 +23,22 @@ class MemoryStore(context: Context) {
         save(list.takeLast(100))
     }
 
+    fun update(index: Int, text: String) {
+        val list = all().toMutableList()
+        if (index in list.indices) {
+            list[index] = text
+            save(list)
+        }
+    }
+
+    fun remove(index: Int) {
+        val list = all().toMutableList()
+        if (index in list.indices) {
+            list.removeAt(index)
+            save(list)
+        }
+    }
+
     fun clear() {
         prefs.edit().remove("items").apply()
     }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.nexus.assistant.ai.ModelState
 import com.nexus.assistant.settings.NexusSettings
 import com.nexus.assistant.ui.components.WakeCard
+import com.nexus.assistant.ui.components.VoicePicker
 import com.nexus.assistant.ui.theme.NexusBg
 import com.nexus.assistant.ui.theme.NexusGlow
 import com.nexus.assistant.ui.theme.NexusPurple
@@ -59,9 +60,6 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(NexusBg)
-            .statusBarsPadding()
-            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -69,6 +67,7 @@ fun SettingsScreen(
         TextButton(onClick = onBack) { Text("← НАЗАД", color = NexusGlow) }
         Text("НАСТРОЙКИ", color = Color.White, fontSize = 22.sp)
         WakeCard()
+        VoicePicker()
 
         Text("Модель ИИ", color = NexusGlow)
         when (modelState) {
