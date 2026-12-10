@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nexus.assistant.service.WakePrefs
 import com.nexus.assistant.service.WakeService
 import com.nexus.assistant.ui.theme.NexusGlow
 import com.nexus.assistant.ui.theme.NexusSurface
@@ -53,10 +54,24 @@ private fun startWake(context: Context): String? {
 }
 
 @Composable
+private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
 fun WakeCard() {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(WakeService.isRunning) }
     var message by remember { mutableStateOf<String?>(null) }
+    var offListen by remember { mutableStateOf(WakePrefs.offListen(context)) }
+    var chargeOnly by remember { mutableStateOf(WakePrefs.chargeOnly(context)) }
 
     val perms = if (Build.VERSION.SDK_INT >= 33) {
         arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
@@ -108,12 +123,20 @@ fun WakeCard() {
             )
         }
         Text(
-            "Микрофон слушает, пока приложение закрыто. В уведомлении видно, что микрофон включён, и есть кнопка «Остановить». Сейчас понимает команды: открой приложение, время, дата.",
+            "По умолчанию слушает только при включённом экране, чтобы телефон не грелся. В уведомлении видно, что микрофон включён, и есть кнопка «Остановить».",
             color = Color.LightGray,
             fontSize = 12.sp
         )
+        ToggleRow("Слушать и при выключенном экране", offListen) {
+            offListen = it
+            WakePrefs.setOffListen(context, it)
+        }
+        ToggleRow("…но только на зарядке", chargeOnly) {
+            chargeOnly = it
+            WakePrefs.setChargeOnly(context, it)
+        }
         Text(
-            "Xiaomi: разрешите автозапуск, батарея «Без ограничений» и «Всплывающие окна в фоне» в настройках приложения NEXUS.",
+            "Изменения имени и фразы применяются после выключения и включения режима. Xiaomi: разрешите автозапуск, батарея «Без ограничений» и «Всплывающие окна в фоне».",
             color = Color.Gray,
             fontSize = 11.sp
         )

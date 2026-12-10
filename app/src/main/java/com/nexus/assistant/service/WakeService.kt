@@ -5,13 +5,18 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -46,6 +51,21 @@ class WakeService : Service() {
 
     private val listenRunnable = Runnable { listen() }
 
+    private val stateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (!active) return
+            if (canListen()) {
+                if (recognizer == null) scheduleListen(500)
+            } else {
+                handler.removeCallbacksAndMessages(null)
+                commandMode = false
+                awaitingSpeech = false
+                releaseRecognizer()
+                overlay?.hideNow()
+            }
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -55,6 +75,17 @@ class WakeService : Service() {
         overlay = NexusOverlay(this)
         tts = TtsManager(this) { s -> onSpeakingChanged(s) }
         createChannel()
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(stateReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(stateReceiver, filter)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -112,6 +143,17 @@ class WakeService : Service() {
         }
     }
 
+    private fun isCharging(): Boolean =
+        getSystemService(BatteryManager::class.java).isCharging
+
+    private fun canListen(): Boolean {
+        if (!active || appVisible) return false
+        val pm = getSystemService(PowerManager::class.java)
+        if (pm.isInteractive) return true
+        if (!WakePrefs.offListen(this)) return false
+        return !WakePrefs.chargeOnly(this) || isCharging()
+    }
+
     fun onAppVisibilityChanged(visible: Boolean) {
         if (!active) return
         if (visible) {
@@ -154,7 +196,7 @@ class WakeService : Service() {
     private fun listen() {
         if (!active) return
         releaseRecognizer()
-        if (appVisible || speaking) return
+        if (!canListen() || speaking) return
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             stopSelf()
             return
@@ -166,7 +208,7 @@ class WakeService : Service() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, isCharging())
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         }
         try {
@@ -233,7 +275,7 @@ class WakeService : Service() {
                 }
             }
             overlay?.hide()
-            scheduleListen(200)
+            scheduleListen(300)
         } else {
             commandMode = false
             val text = list.firstOrNull() ?: ""
@@ -260,7 +302,7 @@ class WakeService : Service() {
                     finishInteraction(1200)
                 } else {
                     overlay?.hide()
-                    scheduleListen(200)
+                    scheduleListen(300)
                 }
             }
             SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> scheduleListen(1000)
@@ -287,7 +329,7 @@ class WakeService : Service() {
             null
         }
         val reply = result
-            ?: CommandResult("Пока понимаю команды: открой приложение, время, дата.")
+            ?: CommandResult("Не понял. Скажите «что ты умеешь», чтобы услышать команды.")
         overlay?.show(title(), reply.text.take(56))
         if (reply.speak && settings.speakReplies) {
             awaitingSpeech = true
@@ -331,6 +373,10 @@ class WakeService : Service() {
         active = false
         isRunning = false
         instance = null
+        try {
+            unregisterReceiver(stateReceiver)
+        } catch (e: Exception) {
+        }
         handler.removeCallbacksAndMessages(null)
         releaseRecognizer()
         overlay?.hideNow()
