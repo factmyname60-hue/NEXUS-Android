@@ -22,6 +22,9 @@ import kotlinx.coroutines.launch
 class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     val messages = mutableStateListOf<ChatMessage>()
 
+    private var voiceTurn = false
+    private var lastSettings: NexusSettings? = null
+
     var status by mutableStateOf(AssistantStatus.ONLINE)
         private set
 
@@ -101,6 +104,13 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         speech.stop()
         if (status == AssistantStatus.LISTENING) {
             status = AssistantStatus.ONLINE
+        }
+    }
+
+    private fun onSpeechEnded() {
+        val settings = lastSettings
+        if (voiceTurn && settings != null) {
+            startListening(settings)
         }
     }
 
