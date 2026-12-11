@@ -23,6 +23,8 @@ class CommandExecutor(private val context: Context) {
     private val memory = MemoryStore(context)
 
     fun handle(text: String): CommandResult? {
+        ExtraCommands(context).handle(text)?.let { return it }
+        FunCommands.handle(text)?.let { return it }
         val command = CommandParser.parse(text) ?: return null
         if (!SafetyManager.isAllowed(command)) {
             return CommandResult("Это действие запрещено правилами безопасности.")

@@ -46,7 +46,7 @@ object FunCommands {
         val t = normalizeCommand(raw)
         if (t.isEmpty()) return null
         return try {
-            percent(t) ?: randomNumber(t) ?: choose(t) ?: convert(t) ?: worldTime(t) ?: newYear(t) ?: fun(t)
+            percent(t) ?: randomNumber(t) ?: choose(t) ?: convert(t) ?: worldTime(t) ?: newYear(t) ?: entertainment(t)
         } catch (e: Exception) {
             CommandResult("Не получилось посчитать.")
         }
@@ -159,7 +159,7 @@ object FunCommands {
         return CommandResult("До Нового года осталось $days " + daysWord(days))
     }
 
-    private fun fun(t: String): CommandResult? {
+    private fun entertainment(t: String): CommandResult? {
         if (t.contains("шутку") || t.contains("анекдот") || t == "пошути") {
             return CommandResult(jokes.random())
         }
