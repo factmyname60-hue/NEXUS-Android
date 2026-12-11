@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.nexus.assistant.domain.CommandCatalog
 import com.nexus.assistant.domain.ExtraCatalog
 import com.nexus.assistant.domain.PackCatalog
+import com.nexus.assistant.domain.ChatCatalog
 import com.nexus.assistant.domain.CommandItem
 import com.nexus.assistant.ui.theme.NexusGlow
 import com.nexus.assistant.ui.theme.NexusSurface
@@ -36,7 +37,7 @@ import com.nexus.assistant.ui.theme.NexusSurface
 fun CommandsScreen(onRun: (String) -> Unit) {
     var query by remember { mutableStateOf("") }
     val q = query.trim().lowercase()
-    val groups = (CommandCatalog + ExtraCatalog + PackCatalog)
+    val groups = (CommandCatalog + ExtraCatalog + PackCatalog + ChatCatalog)
         .map { g ->
             g.title to g.items.filter {
                 q.isEmpty() || it.title.lowercase().contains(q) || it.example.lowercase().contains(q)

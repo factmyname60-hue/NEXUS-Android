@@ -17,7 +17,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-data class CommandResult(val text: String, val speak: Boolean = true)
+data class CommandResult(val text: String, val speak: Boolean = true, val chat: Boolean = false)
 
 class CommandExecutor(private val context: Context) {
     private val memory = MemoryStore(context)

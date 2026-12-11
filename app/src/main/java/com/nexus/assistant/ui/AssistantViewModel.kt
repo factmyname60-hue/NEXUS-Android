@@ -142,7 +142,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         if (modelState != ModelState.READY) {
             messages.add(
                 ChatMessage(
-                    "Я понимаю команды: «открой Telegram», «сколько времени», «какое сегодня число». Для обычных вопросов скачайте модель в Настройках.",
+                    "Не совсем понял. Могу выполнять команды, болтать, играть и помогать: список на вкладке «Команды». Для сложных вопросов можно скачать модель в Настройках.",
                     fromUser = false,
                     isError = true
                 )
