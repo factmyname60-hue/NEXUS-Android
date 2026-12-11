@@ -11,7 +11,7 @@ import com.nexus.assistant.ai.AiMessage
 import com.nexus.assistant.ai.LocalLlm
 import com.nexus.assistant.ai.ModelState
 import com.nexus.assistant.domain.ChatMessage
-import com.nexus.assistant.domain.CommandExecutor
+import com.nexus.assistant.domain.SmartCommands
 import com.nexus.assistant.settings.NexusSettings
 import com.nexus.assistant.ui.components.AssistantStatus
 import com.nexus.assistant.voice.SpeechManager
@@ -28,7 +28,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private val llm = LocalLlm(app)
-    private val executor = CommandExecutor(app)
+    private val executor = SmartCommands(app)
     private val speech = SpeechManager(app)
     private val tts = TtsManager(app) { speaking ->
         if (speaking) {

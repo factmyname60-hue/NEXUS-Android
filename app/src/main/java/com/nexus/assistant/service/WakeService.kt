@@ -21,7 +21,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import com.nexus.assistant.MainActivity
-import com.nexus.assistant.domain.CommandExecutor
+import com.nexus.assistant.domain.SmartCommands
 import com.nexus.assistant.domain.CommandResult
 import com.nexus.assistant.settings.NexusSettings
 import com.nexus.assistant.settings.SettingsStore
@@ -43,7 +43,7 @@ class WakeService : Service() {
     private var overlay: NexusOverlay? = null
     private var tts: TtsManager? = null
     private var vosk: WakeWordDetector? = null
-    private var executor: CommandExecutor? = null
+    private var executor: SmartCommands? = null
     private var settings = NexusSettings()
 
     private var active = false
@@ -74,7 +74,7 @@ class WakeService : Service() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        executor = CommandExecutor(this)
+        executor = SmartCommands(this)
         overlay = NexusOverlay(this)
         tts = TtsManager(this) { s -> onSpeakingChanged(s) }
         createChannel()

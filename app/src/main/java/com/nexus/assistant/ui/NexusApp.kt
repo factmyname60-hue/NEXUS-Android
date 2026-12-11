@@ -34,6 +34,7 @@ import com.nexus.assistant.ui.components.StarField
 import com.nexus.assistant.ui.screens.ChatScreen
 import com.nexus.assistant.ui.screens.HomeScreen
 import com.nexus.assistant.ui.screens.MemoryScreen
+import com.nexus.assistant.ui.screens.CommandsScreen
 import com.nexus.assistant.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
 
@@ -80,6 +81,10 @@ fun NexusApp() {
             ) {
                 when (screen) {
                     "chat" -> ChatScreen(vm = vm, settings = settings)
+                    "commands" -> CommandsScreen { text ->
+                        vm.send(text, settings)
+                        screen = "chat"
+                    }
                     "memory" -> MemoryScreen()
                     "settings" -> SettingsScreen(
                         settings = settings,

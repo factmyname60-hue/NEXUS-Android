@@ -33,6 +33,7 @@ fun NexusNavBar(current: String, onSelect: (String) -> Unit) {
     val tabs = listOf(
         "home" to "ГЛАВНАЯ",
         "chat" to "ЧАТ",
+        "commands" to "КОМАНДЫ",
         "memory" to "ПАМЯТЬ",
         "settings" to "НАСТРОЙКИ"
     )
@@ -58,9 +59,9 @@ fun NexusNavBar(current: String, onSelect: (String) -> Unit) {
                 Text(
                     text = tab.second,
                     color = if (selected) NexusGlow else Color.Gray,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.sp
                 )
                 Box(
                     modifier = Modifier
