@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nexus.assistant.service.WakePrefs
 import com.nexus.assistant.service.WakeService
+import com.nexus.assistant.voice.VoskModel
 import com.nexus.assistant.ui.theme.NexusGlow
 import com.nexus.assistant.ui.theme.NexusSurface
 
@@ -38,6 +39,9 @@ private fun hasPerm(context: Context, p: String): Boolean =
     context.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
 private fun startWake(context: Context): String? {
+    if (!VoskModel.isReady(context)) {
+        return "Сначала скачайте офлайн-детектор ниже (около 45 МБ). Без него фон идёт через Google и постоянно щёлкает."
+    }
     if (!hasPerm(context, Manifest.permission.RECORD_AUDIO)) {
         return "Нужно разрешение на микрофон"
     }

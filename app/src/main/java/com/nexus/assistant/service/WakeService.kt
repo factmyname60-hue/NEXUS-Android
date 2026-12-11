@@ -130,7 +130,7 @@ class WakeService : Service() {
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("NEXUS: микрофон включён")
-            .setContentText("Скажите «Эй, Нексус». Нажмите «Остановить», чтобы выключить.")
+            .setContentText("Скажите «Нексус». Детектор: " + (if (WakePrefs.useVosk(this) && VoskModel.isReady(this)) "офлайн" else "Google, будут щелчки") + ". Нажмите «Остановить» для выключения.")
             .setOngoing(true)
             .setContentIntent(open)
             .addAction(
@@ -172,7 +172,7 @@ class WakeService : Service() {
     private fun title(): String = settings.assistantName.uppercase()
 
     private fun variants(): List<String> {
-        val base = listOf("нексус", "nexus", "нэксус", "нексис", "нэкс")
+        val base = listOf("нексус", "nexus", "нэксус", "нексис", "нэкс", "некс", "нексас", "нэксис")
         val custom = settings.wakePhrase.trim().lowercase()
         return if (custom.length >= 3) base + custom else base
     }
