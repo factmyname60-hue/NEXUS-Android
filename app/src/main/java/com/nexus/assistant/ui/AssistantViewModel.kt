@@ -31,12 +31,21 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     private val llm = LocalLlm(app)
     private val executor = SmartCommands(app)
     private val speech = SpeechManager(app)
+    private var voiceTurn = false
+    private var lastSettings: NexusSettings? = null
     private val tts = TtsManager(app) { speaking ->
         if (speaking) {
             status = AssistantStatus.SPEAKING
         } else if (status == AssistantStatus.SPEAKING) {
             status = AssistantStatus.ONLINE
             onSpeechEnded()
+        }
+    }
+
+    private fun onSpeechEnded() {
+        val settings = lastSettings ?: return
+        if (voiceTurn && DialogState.enabled && settings.micEnabled) {
+            startListening(settings)
         }
     }
 
