@@ -11,6 +11,7 @@ import com.nexus.assistant.ai.AiMessage
 import com.nexus.assistant.ai.LocalLlm
 import com.nexus.assistant.ai.ModelState
 import com.nexus.assistant.domain.ChatMessage
+import com.nexus.assistant.domain.DialogState
 import com.nexus.assistant.domain.SmartCommands
 import com.nexus.assistant.settings.NexusSettings
 import com.nexus.assistant.ui.components.AssistantStatus
@@ -35,6 +36,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
             status = AssistantStatus.SPEAKING
         } else if (status == AssistantStatus.SPEAKING) {
             status = AssistantStatus.ONLINE
+            onSpeechEnded()
         }
     }
 
@@ -87,7 +89,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         notice = null
         status = AssistantStatus.LISTENING
         speech.start(
-            onText = { text -> send(text, s) },
+            onText = { text -> send(text, s, true) },
             onFail = { msg ->
                 status = AssistantStatus.ONLINE
                 notice = msg
@@ -103,10 +105,12 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stopSpeaking() {
+        voiceTurn = false
         tts.stop()
     }
 
     fun stopAll() {
+        voiceTurn = false
         speech.stop()
         tts.stop()
         if (status == AssistantStatus.LISTENING || status == AssistantStatus.SPEAKING) {
@@ -125,8 +129,10 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         messages.clear()
     }
 
-    fun send(text: String, s: NexusSettings) {
+    fun send(text: String, s: NexusSettings, fromVoice: Boolean = false) {
         val t = text.trim()
+        voiceTurn = fromVoice
+        lastSettings = s
         if (t.isEmpty()) return
         if (status == AssistantStatus.THINKING) return
         tts.stop()
