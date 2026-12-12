@@ -4,6 +4,7 @@ import android.content.Context
 
 class SmartCommands(context: Context) {
     private val more = MoreCommands(context)
+    private val gadgets = GadgetCommands(context)
     private val chat = ChatEngine(context)
     private val organizer = OrganizerCommands(context)
     private val device = DeviceCommands(context)
@@ -41,6 +42,8 @@ class SmartCommands(context: Context) {
     )
 
     fun handle(raw: String): CommandResult? {
+        gadgets.handle(raw)?.let { return it }
+        Games2.handle(raw)?.let { return it }
         Games.handle(raw)?.let { return it }
         chat.consumeYes(raw)?.let { cmd -> handle(cmd)?.let { return it } }
         chat.handle(raw)?.let { return it }

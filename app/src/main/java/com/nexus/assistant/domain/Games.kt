@@ -31,6 +31,9 @@ object Games {
     private var quizIndex = 0
     private var score = 0
     private var order: List<Int> = emptyList()
+    fun cancel() {
+        mode = Mode.NONE
+    }
 
     fun handle(raw: String): CommandResult? {
         val t = normalizeCommand(raw)
@@ -52,7 +55,7 @@ object Games {
         if (t == "давай поиграем" || t == "поиграем" || t == "во что поиграем" ||
             t == "давай поиграем в игру" || t == "сыграем"
         ) {
-            return CommandResult("Могу сыграть в «угадай число» или в «викторину». Что выбираете?")
+            return CommandResult("Могу сыграть в «угадай число», «викторину», «виселицу», «крестики-нолики» или «счёт в уме». Что выбираете?")
         }
         if (t == "угадай число" || t == "загадай число" || t == "давай угадаю число" ||
             t == "давай играть в угадай число" || t == "игра угадай число"

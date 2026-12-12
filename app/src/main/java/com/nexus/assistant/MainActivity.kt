@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         WakeService.appVisible = true
+        com.nexus.assistant.domain.FindPhone.stop()
         WakeService.instance?.onAppVisibilityChanged(true)
     }
 
